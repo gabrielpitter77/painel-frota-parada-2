@@ -811,7 +811,27 @@ $('drop').onclick=()=>$('fileIn').click();
 const PUB='processo-base.json.gz';let PUBAT=null;
 async function gunzipJSON(buf){try{const st=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
   catch(e){return JSON.parse(new TextDecoder().decode(buf))}}
-async function loadPublished(){try{const r=await fetch(PUB+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const o=await gunzipJSON(await r.arrayBuffer());return o&&o.aoa?o:null}catch(e){return null}}
+// ===== Arquivos de dados: entregues pelo jsDelivr na versão exata do GitHub (rápido e sempre atualizado);
+// o próprio GitHub Pages fica como reserva. Motivo: o GitHub Pages passou a entregar arquivos grandes muito devagar.
+const GH_USER='gabrielpitter77';
+async function ghSha(repo,file){const k='ghsha:'+repo+'/'+file;
+  try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&c.s&&Date.now()-c.t<300000)return c.s}catch(e){}
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch('https://api.github.com/repos/'+GH_USER+'/'+repo+'/commits?per_page=1&path='+encodeURIComponent(file),{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
+    if(!r.ok)return null;const j=await r.json(),s=j&&j[0]&&j[0].sha;
+    if(s){try{localStorage.setItem(k,JSON.stringify({s:s,t:Date.now()}))}catch(e){}}return s||null}catch(e){return null}}
+async function ghTry(u,ms,cache){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(u,{signal:ac.signal,cache:cache||'no-store'});if(!r.ok){const er=new Error('HTTP '+r.status);er.status=r.status;throw er}const ab=await r.arrayBuffer();clearTimeout(tm);return ab}
+  catch(e){clearTimeout(tm);throw e}}
+async function ghGet(repo,file){const sha=await ghSha(repo,file),cdn='https://cdn.jsdelivr.net/gh/'+GH_USER+'/'+repo+'@',L=[];
+  if(sha)L.push([cdn+sha+'/'+file,90000,'default']);
+  L.push(['https://'+GH_USER+'.github.io/'+repo+'/'+file+'?v='+Date.now(),45000]);
+  if(!sha)L.push([cdn+'main/'+file+'?v='+Math.floor(Date.now()/600000),90000]);
+  let last,all404=true;
+  for(const x of L){try{const ab=await ghTry(x[0],x[1],x[2]);ghGet.src=x[0];ghGet.sha=sha;return ab}catch(e){last=e;if(e.status!==404)all404=false;console.warn('[dados] falhou:',x[0],e&&e.message)}}
+  if(all404&&last)last.status=404;throw last}
+
+async function loadPublished(){try{const o=await gunzipJSON(await ghGet('painel-frota-parada-2',PUB));return o&&o.aoa?o:null}catch(e){return null}}
 async function gzipBlob(o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));return await new Response(st).blob()}
 function localState(isLocal){$('localBadge').style.display=isLocal?'flex':'none';$('btnPub').style.display=isLocal?'':'none';
   if(isLocal)$('lbTxt').innerHTML=`⚠ Você está vendo uma base carregada <b>só neste computador</b>. Quem abrir o link vê ${PUBAT?'a base publicada de <b>'+new Date(PUBAT).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</b>':'<b>a página vazia</b> (nenhuma base publicada ainda)'}. Para todos verem esta, clique em <b>Gerar base para publicar</b> e suba o arquivo no GitHub.`}

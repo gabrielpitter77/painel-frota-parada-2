@@ -609,7 +609,27 @@ async function useLocal(){try{const L=await IDB.get('localdb2');if(!L||!L.gz)ret
 function badge(){const lb=$('localBadge');if(!DIRTY){lb.style.display='none';$('btnPub').style.display='none';return}
   $('btnPub').style.display='';lb.style.display='flex';$('lbTxt').innerHTML='<b>Base carregada só neste computador.</b> Para todos verem os números novos: clique em <b>Gerar base para publicar</b> e suba o <b>'+BASEF+'</b> no GitHub (repositório painel-frota-parada-2 → Add file → Upload files → Commit changes).'}
 async function start(){if(await useLocal())DIRTY=true;badge();if(!DB||!DB.rows||!DB.rows.length){DB=DB||{v:1,rows:[],files:[]};$('empty').style.display='';$('app').style.display='none'}else boot()}
-(async()=>{overlay('Carregando base…');try{const r=await fetch(BASEF+'?v='+Date.now(),{cache:'no-store'});if(r.ok)DB=JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(await r.arrayBuffer()))));else DB={v:1,rows:[],files:[]}}catch(e){DB={v:1,rows:[],files:[]}}overlayOff();start()})();
+// ===== Arquivos de dados: entregues pelo jsDelivr na versão exata do GitHub (rápido e sempre atualizado);
+// o próprio GitHub Pages fica como reserva. Motivo: o GitHub Pages passou a entregar arquivos grandes muito devagar.
+const GH_USER='gabrielpitter77';
+async function ghSha(repo,file){const k='ghsha:'+repo+'/'+file;
+  try{const c=JSON.parse(localStorage.getItem(k)||'null');if(c&&c.s&&Date.now()-c.t<300000)return c.s}catch(e){}
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch('https://api.github.com/repos/'+GH_USER+'/'+repo+'/commits?per_page=1&path='+encodeURIComponent(file),{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
+    if(!r.ok)return null;const j=await r.json(),s=j&&j[0]&&j[0].sha;
+    if(s){try{localStorage.setItem(k,JSON.stringify({s:s,t:Date.now()}))}catch(e){}}return s||null}catch(e){return null}}
+async function ghTry(u,ms,cache){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(u,{signal:ac.signal,cache:cache||'no-store'});if(!r.ok){const er=new Error('HTTP '+r.status);er.status=r.status;throw er}const ab=await r.arrayBuffer();clearTimeout(tm);return ab}
+  catch(e){clearTimeout(tm);throw e}}
+async function ghGet(repo,file){const sha=await ghSha(repo,file),cdn='https://cdn.jsdelivr.net/gh/'+GH_USER+'/'+repo+'@',L=[];
+  if(sha)L.push([cdn+sha+'/'+file,90000,'default']);
+  L.push(['https://'+GH_USER+'.github.io/'+repo+'/'+file+'?v='+Date.now(),45000]);
+  if(!sha)L.push([cdn+'main/'+file+'?v='+Math.floor(Date.now()/600000),90000]);
+  let last,all404=true;
+  for(const x of L){try{const ab=await ghTry(x[0],x[1],x[2]);ghGet.src=x[0];ghGet.sha=sha;return ab}catch(e){last=e;if(e.status!==404)all404=false;console.warn('[dados] falhou:',x[0],e&&e.message)}}
+  if(all404&&last)last.status=404;throw last}
+
+(async()=>{overlay('Carregando base…');try{DB=JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(await ghGet('painel-frota-parada-2',BASEF)))))}catch(e){if(e&&e.status===404)DB={v:1,rows:[],files:[]};else{overlay('Não foi possível baixar a base do NPS ('+esc(e&&e.message||e)+'). Confira a internet e recarregue.',true);return}}overlayOff();start()})();
 
 // ================= leitura do relatório (Excel da plataforma de pesquisa) =================
 const COLS={id:'ID ENVIO',pesq:'PESQUISA',cli:'CLIENTE',doc:'DOCUMENTO',rec:'RECEBEDOR',tel:'TELEFONE DE ENVIO',mail:'EMAIL DE ENVIO',can:'CANAL DE RESPOSTA',crd:'CRIADO EM DATA',crh:'CRIADO EM HORÁRIO',wpp:'ENVIADO VIA WPP EM',eml:'ENVIADO VIA EMAIL EM',rd:'RESPONDIDA EM DATA',rh:'RESPONDIDA EM HORÁRIO',msg:'MENSAGEM',nps:'NOTA NPS',csat:'NOTA CSAT',tipo:'TAG_TIPO_MANUTENCAO',placa:'TAG_LICENSE_PLATE',an:'TAG_CONSULTANT',cid:'TAG_CITY',uf:'TAG_STATE',os:'TAG_OSCODE',sol:'TAG_SOLUTION',ccid:'CIDADE',cuf:'ESTADO'};
