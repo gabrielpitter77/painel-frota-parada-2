@@ -62,6 +62,7 @@ main{display:grid;gap:16px;padding-block:18px 8px;padding-left:max(16px,env(safe
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--text2)}
 .leg i{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:6px;border-radius:2px}
 .leg i.ln{width:18px;height:0;border-radius:0;border-top:2px solid var(--serie);vertical-align:middle}
+.leg i.av{width:18px;height:0;border-radius:0;border-top:2px dotted var(--muted);vertical-align:middle}
 .leg i.mt{width:18px;height:0;border-radius:0;border-top:2px dashed var(--green);vertical-align:middle}
 .leg i.ok{border-radius:50%;background:var(--green)}
 .leg i.bx{border-radius:50%;background:var(--red)}
@@ -70,6 +71,13 @@ svg{display:block;width:100%;min-width:640px;height:auto}
 svg text{font-family:var(--mono);fill:var(--muted);font-size:11px}
 svg .vl{fill:var(--text);font-size:11px;font-weight:600}
 svg .ml{fill:var(--green);font-size:11px}
+svg .ml{letter-spacing:.06em;font-weight:500}
+svg .dot{fill:#fff;stroke:var(--serie);stroke-width:1;transition:r .12s}
+svg .lv{fill:var(--text);font-size:10.5px;font-weight:600;opacity:.3;transition:font-size .12s,opacity .12s}
+svg .lv.below{fill:var(--text2)}
+svg.focus .pt .lv{opacity:.08}
+svg.focus .pt.on .lv{opacity:1;font-size:17px;font-weight:700;fill:var(--amber);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg.focus .pt.on .dot{r:6;fill:var(--amber);stroke:#fff;stroke-width:2}
 svg .hit{fill:transparent;cursor:crosshair}
 svg .we{fill:var(--panel2)}
 .tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--amber);padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text);line-height:1.6;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
@@ -116,9 +124,9 @@ footer{text-align:center;font-family:var(--mono);font-size:11px;color:#8a93a6;pa
   <section class="bracket">
     <div class="ph">
       <h3>Disponibilidade por dia</h3>
-      <div class="leg"><span><i class="ln"></i>Disponibilidade do dia</span><span><i class="ok"></i>Na meta</span><span><i class="bx"></i>Abaixo da meta</span><span><i class="mt"></i>Meta 97%</span></div>
+      <div class="leg"><span><i class="ln"></i>Disponibilidade do dia (%)</span><span><i class="av"></i>Média do mês</span><span><i class="mt"></i>Meta 97%</span></div>
     </div>
-    <div class="chartwrap" id="cw1"><svg id="ch1" viewBox="0 0 1000 340" role="img" aria-label="Disponibilidade diária do mês"></svg><div class="tip" id="tip1" hidden></div></div>
+    <div class="chartwrap" id="cw1"><svg id="ch1" viewBox="0 0 1000 360" role="img" aria-label="Disponibilidade diária do mês"></svg><div class="tip" id="tip1" hidden></div></div>
   </section>
 
   <section class="bracket">
@@ -209,31 +217,53 @@ const W=1000,L=52,R=18;
 function xs(n){return i=>L+(W-L-R)*(i+.5)/n}
 function weekend(S,x,T,h){const bw=(W-L-R)/S.dias.length;return S.dias.map((d,i)=>(d.wd===0||d.wd===6)?`<rect class="we" x="${x(i)-bw/2}" y="${T}" width="${bw}" height="${h}"/>`:'').join('')}
 
+// curva suave monotônica (não inventa picos/vales entre os pontos)
+function smooth(P){
+  const n=P.length; if(n<2) return n?`M${P[0][0]},${P[0][1]}`:'';
+  const dx=[],m=[],t=[];
+  for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i]}
+  t[0]=m[0];t[n-1]=m[n-2];
+  for(let i=1;i<n-1;i++){t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2}
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
+  return `M${P[0][0]},${P[0][1]} `+P.slice(0,-1).map((p,i)=>{const q=P[i+1],h=dx[i]/3;return `C${p[0]+h},${p[1]+t[i]*h} ${q[0]-h},${q[1]-t[i+1]*h} ${q[0]},${q[1]}`}).join(' ');
+}
 function chart1(m,S){
-  const H=340,T=28,B=40, n=S.dias.length, x=xs(n);
+  const H=360,T=44,B=40, n=S.dias.length, x=xs(n);
   const lo=Math.min(...S.ok.map(d=>d.v)), hi=Math.max(...S.ok.map(d=>d.v));
-  const Y0=Math.floor((lo-.25)*2)/2, Y1=Math.max(97.5,Math.ceil((hi+.25)*2)/2);
+  const Y0=Math.floor((lo-.35)*2)/2, Y1=Math.max(97.5,Math.ceil((hi+.35)*2)/2);
   const y=v=>T+(H-T-B)*(Y1-v)/(Y1-Y0);
-  let s=weekend(S,x,T,H-T-B);
+  let s=`<defs><filter id="glow1" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  s+=weekend(S,x,T,H-T-B);
   for(let v=Y0;v<=Y1+1e-9;v+=.5) s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${f1(v)}%</text>`;
-  s+=`<line x1="${L}" x2="${W-R}" y1="${y(META)}" y2="${y(META)}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="ml" x="${L+6}" y="${y(META)-6}">Meta 97%</text>`;
-  s+=`<line x1="${L}" x2="${W-R}" y1="${y(S.v)}" y2="${y(S.v)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/><text x="${W-R-4}" y="${y(S.v)-6}" text-anchor="end">média ${f1(S.v)}%</text>`;
-  // linha, quebrada nos dias sem dado
-  let path='',pen=false;
-  S.dias.forEach((d,i)=>{if(d.nd){pen=false;return}path+=(pen?'L':'M')+x(i)+','+y(d.v)+' ';pen=true});
-  s+=`<path d="${path}" fill="none" stroke="var(--serie)" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(META)}" y2="${y(META)}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="7 5"/>`;
+  s+=`<text class="ml" x="${L+4}" y="${T-26}">META DE EXCELÊNCIA — 97,0%</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(S.v)}" y2="${y(S.v)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`;
+  s+=`<line id="guide1" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
+  // curva quebrada nos dias sem dado
+  const runs=[];let cur1=[];
+  S.dias.forEach((d,i)=>{if(d.nd){if(cur1.length)runs.push(cur1);cur1=[];return}cur1.push([x(i),y(d.v)])});
+  if(cur1.length)runs.push(cur1);
+  s+=`<g class="curve">`+runs.map(r=>`<path d="${smooth(r)}" fill="none" stroke="var(--serie)" stroke-width="1.5" stroke-linecap="round" filter="url(#glow1)"/>`).join('')+`</g>`;
   S.dias.forEach((d,i)=>{
     if(d.nd){s+=`<text x="${x(i)}" y="${H-B-8}" text-anchor="middle" style="fill:var(--amber);font-size:10px">s/d</text>`}
-    else{const okk=r1(d.v)>=META, big=d===S.min||d===S.max;
-      s+=`<circle cx="${x(i)}" cy="${y(d.v)}" r="${big?6:4.5}" fill="var(${okk?'--green':'--red'})" stroke="var(--panel)" stroke-width="2"/>`;
-      if(big) s+=`<text class="vl" x="${x(i)}" y="${y(d.v)+(d===S.min?20:-12)}" text-anchor="middle">${f1(d.v)}%</text>`;}
-    const lbl=(n<=31)?d.d:'';
-    s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" style="${d.wd===0||d.wd===6?'fill:var(--text2)':''}">${lbl}</text>`;
+    else{
+      const pv=S.dias[i-1], nx=S.dias[i+1];
+      const vale=(pv&&!pv.nd?pv.v>d.v:true)&&(nx&&!nx.nd?nx.v>d.v:true)&&!(i===0&&nx&&nx.v<d.v);
+      const ly=vale?y(d.v)+19:y(d.v)-11;
+      s+=`<g class="pt" data-i="${i}"><circle cx="${x(i)}" cy="${y(d.v)}" r="3.2" class="dot"/><text class="lv${r1(d.v)>=META?'':' below'}" x="${x(i)}" y="${ly}" text-anchor="middle">${f1(d.v)}</text></g>`;
+    }
+    s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" style="${d.wd===0||d.wd===6?'fill:var(--text2)':''}">${d.d}</text>`;
     s+=`<text x="${x(i)}" y="${H-B+29}" text-anchor="middle" style="font-size:9px">${SEM[d.wd]}</text>`;
-    s+=`<rect class="hit" data-i="${i}" x="${x(i)-(W-L-R)/n/2}" y="${T}" width="${(W-L-R)/n}" height="${H-T-B}"/>`;
+    s+=`<rect class="hit" data-i="${i}" x="${x(i)-(W-L-R)/n/2}" y="${T-10}" width="${(W-L-R)/n}" height="${H-T-B+10}"/>`;
   });
   const svg=document.getElementById('ch1'); svg.innerHTML=s;
   hover(svg,document.getElementById('tip1'),document.getElementById('cw1'),m,S,x,i=>S.dias[i].nd?H/2:y(S.dias[i].v));
+  const guide=svg.querySelector('#guide1');
+  svg.querySelectorAll('.hit').forEach(h=>{
+    const i=+h.dataset.i;
+    h.addEventListener('mouseenter',()=>{svg.classList.add('focus');svg.querySelectorAll('.pt').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));guide.setAttribute('x1',x(i));guide.setAttribute('x2',x(i));guide.setAttribute('opacity','.8')});
+    h.addEventListener('mouseleave',()=>{svg.classList.remove('focus');svg.querySelectorAll('.pt.on').forEach(p=>p.classList.remove('on'));guide.setAttribute('opacity','0')});
+  });
 }
 
 function chart2(m,S){
@@ -267,7 +297,7 @@ function hover(svg,tip,cw,m,S,x,yf){
   const show=i=>{
     tip.innerHTML=tipHtml(m,S.dias[i]); tip.hidden=false;
     const r=cw.getBoundingClientRect(), sr=svg.getBoundingClientRect(), k=sr.width/W;
-    let left=sr.left-r.left+cw.scrollLeft+x(i)*k+14, top=sr.top-r.top+yf(i)*k-20;
+    let left=sr.left-r.left+cw.scrollLeft+x(i)*k+14, top=sr.top-r.top+yf(i)*k+22;
     if(left+tip.offsetWidth>cw.scrollLeft+r.width-4) left=sr.left-r.left+cw.scrollLeft+x(i)*k-tip.offsetWidth-14;
     tip.style.left=left+'px'; tip.style.top=Math.max(0,Math.min(top,sr.height-tip.offsetHeight))+'px';
     document.querySelectorAll('#tb tr').forEach(t=>t.classList.toggle('hl',t.dataset.i==i));

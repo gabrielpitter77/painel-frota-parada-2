@@ -58,6 +58,13 @@ svg text{font-family:var(--mono);fill:var(--muted);font-size:11px}
 svg .vl{fill:var(--text);font-size:12px;font-weight:600}
 svg .vl.parc{fill:var(--serie)}
 svg .ml{fill:var(--green);font-size:11px}
+svg .ml{letter-spacing:.06em;font-weight:500}
+svg .dot{fill:#fff;stroke:var(--serie);stroke-width:1;transition:r .12s}
+svg .dot.parc{fill:var(--panel)}
+svg .lv{fill:var(--text);font-size:12.5px;font-weight:600;transition:font-size .12s,opacity .12s}
+svg.focus .pt .lv{opacity:.12}
+svg.focus .pt.on .lv{opacity:1;font-size:20px;font-weight:700;fill:var(--amber);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg.focus .pt.on .dot{r:7;fill:var(--amber);stroke:#fff;stroke-width:2}
 svg .hit{fill:transparent;cursor:pointer}
 tr.go{cursor:pointer}tr.go:hover td,tr.go:focus-visible td{background:var(--amber-dim);outline:none}.arw{color:var(--amber);opacity:0;transition:opacity .15s}tr.go:hover .arw,tr.go:focus-visible .arw{opacity:1}
 #tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--amber);padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text);line-height:1.6;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
@@ -129,13 +136,13 @@ document.getElementById('kpis').innerHTML=[
 ].map(([l,v,s])=>`<div class="bracket kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
 
 // Gráfico
-const W=1000,H=380,L=56,R=24,T=34,B=44, Y0=95,Y1=97.5;
+const W=1000,H=380,L=56,R=24,T=50,B=44;
+const Y0=Math.min(95,Math.floor((Math.min(...D.map(d=>d.v))-.3)*2)/2), Y1=Math.max(97.5,Math.ceil((Math.max(...D.map(d=>d.v))+.3)*2)/2);
 const x=i=>L+(W-L-R)*(i+.5)/D.length, y=v=>T+(H-T-B)*(Y1-v)/(Y1-Y0);
-let s='';
+let s=`<defs><filter id="glow" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 for(let v=Y0;v<=Y1+1e-9;v+=.5){s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${f1(v)}%</text>`}
-s+=`<line x1="${L}" x2="${W-R}" y1="${y(META)}" y2="${y(META)}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="ml" x="${L+6}" y="${y(META)-7}" text-anchor="start">Meta 97%</text>`;
-const pts=fech.map((d,i)=>[x(i),y(d.v)]);
-s+=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--serie)" stop-opacity=".28"/><stop offset="1" stop-color="var(--serie)" stop-opacity="0"/></linearGradient></defs>`;
+s+=`<line x1="${L}" x2="${W-R}" y1="${y(META)}" y2="${y(META)}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="7 5"/><text class="ml" x="${L+4}" y="${T-28}">META DE EXCELÊNCIA — 97,0%</text>`;
+s+=`<line id="guide" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
 // curva suave monotônica (não inventa picos/vales entre os meses)
 const all=D.map((d,i)=>[x(i),y(d.v)]);
 const segs=(()=>{const n=all.length,dx=[],m=[],t=[];
@@ -144,23 +151,22 @@ const segs=(()=>{const n=all.length,dx=[],m=[],t=[];
   for(let i=1;i<n-1;i++){t[i]=(m[i-1]*m[i]<=0)?0:(m[i-1]+m[i])/2}
   for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=t[i+1]=0;continue}const a=t[i]/m[i],b=t[i+1]/m[i],h=a*a+b*b;if(h>9){const k=3/Math.sqrt(h);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}
   return all.slice(0,-1).map((p,i)=>{const q=all[i+1],h=dx[i]/3;return `C${p[0]+h},${p[1]+t[i]*h} ${q[0]-h},${q[1]-t[i+1]*h} ${q[0]},${q[1]}`})})();
-const nF=pts.length, solid=`M${all[0][0]},${all[0][1]} `+segs.slice(0,nF-1).join(' ');
-s+=`<path d="M${all[0][0]},${H-B} L${all[0][0]},${all[0][1]} ${segs.slice(0,nF-1).join(' ')} L${all[nF-1][0]},${H-B} Z" fill="url(#ga)"/>`;
-s+=`<path d="${solid}" fill="none" stroke="var(--serie)" stroke-width="2.5" stroke-linecap="round"/>`;
+const nF=fech.length;
+s+=`<path d="M${all[0][0]},${all[0][1]} ${segs.slice(0,nF-1).join(' ')}" fill="none" stroke="var(--serie)" stroke-width="1.5" stroke-linecap="round" filter="url(#glow)"/>`;
+if(nF<D.length) s+=`<path d="M${all[nF-1][0]},${all[nF-1][1]} ${segs.slice(nF-1).join(' ')}" fill="none" stroke="var(--serie)" stroke-width="1.5" stroke-dasharray="5 5" filter="url(#glow)"/>`;
 const io=D.length-1;
-s+=`<path d="M${all[nF-1][0]},${all[nF-1][1]} ${segs.slice(nF-1).join(' ')}" fill="none" stroke="var(--serie)" stroke-width="2.5" stroke-dasharray="5 5"/>`;
 D.forEach((d,i)=>{
-  const cx=x(i),cy=y(d.v);
-  s+=d.parc?`<circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--panel)" stroke="var(--serie)" stroke-width="2.5"/>`
-           :`<circle cx="${cx}" cy="${cy}" r="${d===best||d===worst?6:4.5}" fill="var(--serie)" stroke="var(--panel)" stroke-width="2"/>`;
-  s+=`<text class="vl${d.parc?' parc':''}" x="${cx}" y="${cy-13}" text-anchor="middle">${f2(d.v)}%</text>`;
+  const cx=x(i),cy=y(d.v), pv=D[i-1], nx=D[i+1];
+  const vale=(!pv||pv.v>d.v)&&(!nx||nx.v>d.v)&&pv&&nx;
+  s+=`<g class="pt" data-i="${i}"><circle cx="${cx}" cy="${cy}" r="3.6" class="dot${d.parc?' parc':''}"/><text class="lv" x="${cx}" y="${vale?cy+22:cy-13}" text-anchor="middle">${f2(d.v)}%</text></g>`;
   s+=`<text x="${cx}" y="${H-B+20}" text-anchor="middle">${d.m}${d.parc?'*':''}</text>`;
-  s+=`<rect class="hit" data-i="${i}" x="${cx-(W-L-R)/D.length/2}" y="${T}" width="${(W-L-R)/D.length}" height="${H-T-B}" fill="transparent"/>`;
+  s+=`<rect class="hit" data-i="${i}" x="${cx-(W-L-R)/D.length/2}" y="${T-14}" width="${(W-L-R)/D.length}" height="${H-T-B+14}" fill="transparent"/>`;
 });
 if(D[io].parc)s+=`<text x="${x(io)}" y="${H-B+34}" text-anchor="middle" style="font-size:10px">*parcial</text>`;
 const svg=document.getElementById('ch'); svg.innerHTML=s;
 
 const tip=document.getElementById('tip'), cw=document.getElementById('cw');
+const guide=svg.querySelector('#guide');
 function show(i,evt){
   const d=D[i]; const prev=i?D[i-1]:null;
   tip.innerHTML=`<b>${NOMES[d.m]} 2026${d.parc?' · parcial':''}</b><br>Disponibilidade: ${f2(d.v)}%`+
@@ -168,14 +174,15 @@ function show(i,evt){
     (d.parc?`<br>Valor atual informado`:`<br>Pior / melhor dia: ${f2(d.mn)}% / ${f2(d.mx)}%<br>Frota média: ${fi(d.fr)} · Parados/dia: ${f1(d.pa)}<br>Dias apurados: ${d.d}<br><span style="color:var(--amber)">Clique para ver os dias →</span>`);
   tip.hidden=false;
   const r=cw.getBoundingClientRect(), sr=svg.getBoundingClientRect(), k=sr.width/W;
-  let left=sr.left-r.left+cw.scrollLeft+x(i)*k+14, top=sr.top-r.top+y(d.v)*k-10;
+  let left=sr.left-r.left+cw.scrollLeft+x(i)*k+14, top=sr.top-r.top+y(d.v)*k+24;
   if(left+tip.offsetWidth>cw.scrollLeft+r.width-4) left=sr.left-r.left+cw.scrollLeft+x(i)*k-tip.offsetWidth-14;
   tip.style.left=left+'px'; tip.style.top=Math.max(0,top)+'px';
 }
 svg.querySelectorAll('.hit').forEach(h=>{
   h.addEventListener('mouseenter',e=>show(+h.dataset.i,e));
   h.addEventListener('click',()=>{location.href='disponibilidade-dia.html?m='+D[+h.dataset.i].m});
-  h.addEventListener('mouseleave',()=>tip.hidden=true);
+  h.addEventListener('mouseleave',()=>{tip.hidden=true;svg.classList.remove('focus');svg.querySelectorAll('.pt.on').forEach(p=>p.classList.remove('on'));guide.setAttribute('opacity','0')});
+  h.addEventListener('mouseenter',()=>{const i=+h.dataset.i;svg.classList.add('focus');svg.querySelectorAll('.pt').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));guide.setAttribute('x1',x(i));guide.setAttribute('x2',x(i));guide.setAttribute('opacity','.8')});
 });
 
 // Tabela
