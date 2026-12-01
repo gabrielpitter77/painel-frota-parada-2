@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Gabriel Pitter">
+<title>Disponibilidade da Frota 2026 · Diário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Mesmo padrão visual do painel mensal (disponibilidade-anual.html) */
+:root{
+  --bg:#0B0E14;--panel:#111827;--panel2:#161F33;--line:#243049;--grid:#1E2840;--navy:#1F3864;--navy2:#2B4A80;
+  --amber:#F5A623;--amber-dim:rgba(245,166,35,.14);--text:#E6EAF2;--text2:#B7C0D1;--muted:#8A96AD;
+  --red:#F2545B;--green:#3CCB8B;--hdr-end:#0B0E14;--serie:#4C9BFF;
+  --c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28e05;--c5:#e24d8b;--c6:#0aac23;
+  --sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#F3F5F9;--panel:#FFFFFF;--panel2:#EEF2F8;--line:#C9D2E0;--grid:#E2E7EF;
+  --amber:#B86E00;--amber-dim:rgba(184,110,0,.12);--text:#1A2233;--text2:#3A4558;--muted:#667287;
+  --red:#C2303A;--green:#17834F;--hdr-end:#F3F5F9;--serie:#1D5FD6;
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#F3F5F9;--panel:#FFFFFF;--panel2:#EEF2F8;--line:#C9D2E0;--grid:#E2E7EF;
+  --amber:#B86E00;--amber-dim:rgba(184,110,0,.12);--text:#1A2233;--text2:#3A4558;--muted:#667287;
+  --red:#C2303A;--green:#17834F;--hdr-end:#F3F5F9;--serie:#1D5FD6;
+  --c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600;--c5:#ee7fac;--c6:#008a17;color-scheme:light}
+html,body{background:var(--bg)}
+body{color:var(--text);font-family:var(--sans);font-size:14px;margin:0}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--navy) 0%,var(--hdr-end) 70%)}
+.brand{font-weight:700;letter-spacing:.08em;font-size:18px;color:#fff}
+.brand b{color:#F5A623}
+header h1{font-size:15px;font-weight:500;margin:0;color:var(--muted)}
+.src{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{background:var(--navy);border:1px solid var(--navy2);color:#E6EAF2;padding:7px 12px;font-family:var(--mono);font-size:12px;border-radius:2px;text-decoration:none;display:inline-flex;align-items:center;height:32px;box-sizing:border-box;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--amber);outline:none}
+main{display:grid;gap:16px;padding-block:18px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1200px;margin:0 auto}
+.bracket{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px;min-width:0}
+.bracket::before,.bracket::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--amber);border-style:solid}
+.bracket::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.bracket::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav h2{margin:0 auto 0 0;font-size:22px;font-weight:700}
+.nav h2 small{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--line);color:var(--text2);font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:2px;cursor:pointer}
+.tab:hover,.tab:focus-visible{border-color:var(--amber);outline:none}
+.tab[aria-current="true"]{background:var(--amber-dim);border-color:var(--amber);color:var(--text);font-weight:600}
+.tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi .l{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-size:24px;font-weight:600;margin-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi .s{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.up{color:var(--green)}.dn{color:var(--red)}.am{color:var(--amber)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ph h3{margin:0;font-size:15px;font-weight:500}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--text2)}
+.leg i{display:inline-block;width:10px;height:10px;vertical-align:-1px;margin-right:6px;border-radius:2px}
+.leg i.ln{width:18px;height:0;border-radius:0;border-top:2px solid var(--serie);vertical-align:middle}
+.leg i.mt{width:18px;height:0;border-radius:0;border-top:2px dashed var(--green);vertical-align:middle}
+.leg i.ok{border-radius:50%;background:var(--green)}
+.leg i.bx{border-radius:50%;background:var(--red)}
+.chartwrap{position:relative;overflow-x:auto}
+svg{display:block;width:100%;min-width:640px;height:auto}
+svg text{font-family:var(--mono);fill:var(--muted);font-size:11px}
+svg .vl{fill:var(--text);font-size:11px;font-weight:600}
+svg .ml{fill:var(--green);font-size:11px}
+svg .hit{fill:transparent;cursor:crosshair}
+svg .we{fill:var(--panel2)}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--amber);padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--text);line-height:1.6;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5}
+.tip b{color:var(--amber);font-size:12px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.tip .r{display:flex;justify-content:space-between;gap:18px}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;min-width:900px}
+th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--grid);color:var(--text2)}
+td.vv{color:var(--text);font-weight:600}
+tr.we td{background:color-mix(in srgb,var(--panel2) 60%,transparent)}
+tr.nd td{color:var(--amber);font-style:italic}
+tr.tot td{border-top:1px solid var(--line);border-bottom:0;color:var(--text);font-weight:600}
+tr.hl td{background:var(--amber-dim)}
+.pill{display:inline-block;padding:1px 7px;border:1px solid currentColor;border-radius:999px;font-size:10px}
+.note{font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0 0}
+.note b{color:var(--text2);font-weight:500}
+footer{text-align:center;font-family:var(--mono);font-size:11px;color:#8a93a6;padding-block:18px 22px}
+@media (max-width:520px){.src{margin-left:0}.kpi .v{font-size:20px}.nav h2{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">LOC <b>FROTAS</b></div>
+  <h1>Disponibilidade da Frota · Diário 2026</h1>
+  <div class="src">
+    <a class="btn" href="disponibilidade-anual.html">← Mensal</a>
+    <a class="btn" href="https://gabrielpitter77.github.io/painel-frota-parada-2/">Central</a>
+  </div>
+</header>
+
+<main>
+  <section class="bracket nav">
+    <h2 id="titulo">—</h2>
+    <button class="btn" id="prev" aria-label="Mês anterior">‹</button>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <button class="btn" id="next" aria-label="Próximo mês">›</button>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="bracket">
+    <div class="ph">
+      <h3>Disponibilidade por dia</h3>
+      <div class="leg"><span><i class="ln"></i>Disponibilidade do dia</span><span><i class="ok"></i>Na meta</span><span><i class="bx"></i>Abaixo da meta</span><span><i class="mt"></i>Meta 97%</span></div>
+    </div>
+    <div class="chartwrap" id="cw1"><svg id="ch1" viewBox="0 0 1000 340" role="img" aria-label="Disponibilidade diária do mês"></svg><div class="tip" id="tip1" hidden></div></div>
+  </section>
+
+  <section class="bracket">
+    <div class="ph">
+      <h3>Veículos parados por dia, por motivo</h3>
+      <div class="leg" id="leg2"></div>
+    </div>
+    <div class="chartwrap" id="cw2"><svg id="ch2" viewBox="0 0 1000 320" role="img" aria-label="Veículos parados por dia, empilhados por motivo"></svg><div class="tip" id="tip2" hidden></div></div>
+  </section>
+
+  <section class="bracket">
+    <div class="ph"><h3>Detalhe dia a dia</h3><span class="leg">Linhas sombreadas = fim de semana</span></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Data</th><th>Dia</th><th>Corretiva<br>leves</th><th>Corretiva<br>pesados</th><th>Preventiva<br>leves</th><th>Preventiva<br>pesados</th><th>Manutenção<br>crítica</th><th>Sinistro</th><th>Total<br>parados</th><th>Frota</th><th>Disponib.</th><th>vs. meta</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+    <p class="note"><b>Cálculo:</b> disponibilidade do dia = 1 − (total parados ÷ frota). Disponibilidade do mês = média simples dos dias apurados. <b>Fonte:</b> planilha Disponibilidade_Frota_Dia_2026 (set–nov pelo FDF do Qlik). Dias “sem dado” não entram na média.</p>
+  </section>
+</main>
+
+<footer>© 2026 Gabriel Pitter · Desenvolvido para uso interno da LOC Frotas · Todos os direitos reservados</footer>
+
+<script>
+// Dados por dia: [Corretiva leves, Corretiva pesados, Preventiva leves, Preventiva pesados, Manutenção crítica, Sinistro, Frota]; null = dia sem dado
+const DIAS={"Jan":[[27,6,15,0,23,4,2243],[27,6,15,0,23,4,2243],[27,6,15,1,23,4,2243],[27,6,15,1,23,4,2243],[33,6,20,1,24,4,2248],[40,7,24,1,23,6,2232],[35,6,34,1,23,6,2216],[36,6,29,1,23,6,2205],[37,7,28,1,23,7,2205],[33,7,23,1,23,7,2205],[33,7,23,1,23,7,2205],[41,9,23,1,24,6,2205],[36,7,27,0,24,6,2205],[40,6,31,0,24,7,2218],[36,6,25,1,24,7,2202],[39,6,21,0,25,7,2173],[36,5,18,1,25,6,2173],[36,5,18,1,25,6,2173],[38,3,27,1,25,7,2175],[40,3,27,1,23,7,2174],[35,3,25,1,22,8,2174],[29,4,22,1,20,8,2189],[28,3,21,0,21,7,2188],[28,3,21,0,21,6,2188],[28,3,21,0,21,6,2184],[31,5,18,0,21,8,2187],[43,4,28,1,22,6,2192],[43,5,24,0,23,6,2191],[41,4,29,0,24,6,2190],null,null],"Fev":[[29,2,19,1,24,7,2181],[34,4,19,0,24,7,2180],[40,4,25,0,24,7,2185],[46,3,18,0,25,7,2187],[48,6,18,0,27,6,2187],[42,6,18,0,27,5,2190],[39,5,17,0,27,5,2190],[39,5,17,0,27,5,2190],[46,5,22,0,27,4,2193],[43,4,21,0,29,4,2189],[49,3,12,0,29,2,2184],[52,8,16,0,27,1,2181],[50,8,15,0,27,3,2179],[48,7,15,0,27,3,2179],[48,7,15,0,27,3,2179],[49,6,16,0,27,3,2170],[47,6,13,0,27,3,2170],[51,6,9,1,24,3,2171],[49,6,14,1,25,3,2175],[49,7,13,1,28,4,2169],[50,6,11,1,28,4,2169],[50,6,11,1,28,4,2169],[50,7,8,2,28,5,2173],[47,2,9,2,32,4,2171],[40,5,14,0,32,4,2179],[40,4,13,2,33,5,2175],[35,4,8,0,34,4,2176],[31,4,7,0,34,4,2176]],"Mar":[[31,4,7,0,34,4,2176],[33,3,9,0,35,6,2166],[44,5,11,1,33,7,2174],[42,5,13,0,31,6,2159],[53,5,8,1,30,5,2154],[46,10,5,0,31,5,2163],[42,7,4,0,31,5,2163],[42,7,4,0,31,5,2165],[46,6,10,1,30,3,2164],[41,6,12,0,31,3,2165],[48,4,14,0,30,3,2176],[46,2,11,0,29,3,2176],[43,3,10,1,30,3,2180],[44,2,8,0,30,3,2180],[44,2,8,0,30,3,2180],[39,4,15,0,32,2,2178],[41,3,13,1,33,2,2174],[44,1,13,1,32,3,2186],[42,2,15,1,31,3,2190],[39,0,12,0,33,2,2198],[35,0,10,0,32,2,2198],[35,1,10,0,32,2,2198],[40,1,14,0,33,2,2206],[49,4,17,0,33,2,2211],[46,4,18,0,33,3,2216],[45,3,14,0,32,2,2217],[42,3,14,0,33,2,2227],[42,2,12,0,33,2,2227],[42,2,12,0,33,2,2227],[48,1,14,1,33,3,2232],[49,4,11,2,31,2,2231]],"Abr":[[41,1,14,0,31,2,2243],[35,1,9,1,29,2,2244],[35,1,9,1,29,2,2244],[35,1,9,1,29,2,2244],[35,1,9,1,29,2,2244],[46,3,9,1,31,5,2252],[52,3,7,2,30,6,2253],[52,2,13,2,29,5,2250],[38,3,8,0,30,5,2250],[28,2,5,2,30,4,2249],[27,2,3,1,30,4,2249],[27,2,3,1,30,4,2249],[34,2,8,1,31,3,2251],[37,1,10,0,34,4,2249],[41,1,8,0,32,4,2247],[35,3,10,0,33,4,2247],[35,3,9,1,33,3,2246],[34,2,8,2,33,3,2246],[34,2,8,2,33,3,2246],[36,3,7,2,35,2,2247],[36,3,7,2,35,2,2247],[36,5,13,1,36,4,2247],[34,6,13,0,34,4,2251],[39,4,12,0,33,4,2251],[40,3,7,0,33,4,2251],[40,3,7,0,33,4,2251],[43,6,12,0,35,5,2251],[45,5,12,0,34,5,2266],[40,5,21,1,34,5,2264],[49,3,11,0,34,4,2279]],"Mai":[[48,3,11,0,34,4,2279],[49,3,13,0,35,4,2279],[49,3,13,0,35,4,2279],[54,5,18,1,31,4,2286],[48,5,15,0,28,5,2296],[54,4,16,1,28,3,2301],[50,1,15,0,29,2,2297],[51,1,12,0,31,1,2292],[46,1,10,0,31,1,2292],[46,1,10,0,31,1,2292],[56,3,6,0,32,1,2278],[48,5,15,0,32,1,2273],[46,5,9,0,30,1,2273],null,[36,7,9,0,32,2,2255],[37,6,10,0,32,2,2255],[37,6,10,0,32,2,2255],[35,5,8,0,31,2,2244],[44,5,18,0,32,3,2258],[41,7,8,1,34,4,2264],[34,7,13,0,35,4,2265],[36,5,13,0,35,5,2261],[34,5,12,0,35,5,2261],[34,5,12,0,35,5,2261],[32,5,14,0,34,3,2276],[33,6,15,1,34,3,2269],[33,6,10,1,33,2,2263],[40,7,10,1,33,3,2277],[31,4,10,1,33,3,2270],[33,3,10,0,33,3,2270],[32,3,10,0,33,3,2270]],"Jun":[[36,4,10,0,35,3,2270],[37,5,8,0,35,4,2243],[32,4,10,1,35,4,2261],[30,5,8,1,35,4,2261],[29,5,10,1,35,4,2263],[28,3,8,1,35,4,2263],[28,3,8,1,35,4,2263],[36,5,7,0,34,4,2274],[42,5,19,0,34,4,2263],[39,2,10,1,33,4,2263],[37,3,15,2,33,5,2262],[37,1,18,1,34,5,2262],[37,1,18,1,34,5,2262],[37,1,18,1,34,5,2262],[38,3,16,1,33,4,2258],[36,4,17,0,30,6,2262],[35,3,18,1,29,5,2263],[23,7,17,2,30,5,2259],[28,4,10,1,30,3,2267],[27,4,10,1,30,3,2267],[27,4,10,1,30,3,2267],[30,3,14,1,31,3,2262],[32,7,13,1,31,4,2255],[31,4,9,1,30,5,2254],[27,2,8,2,30,4,2263],[23,5,9,2,31,5,2266],[23,5,10,0,31,5,2266],[23,5,10,0,31,5,2266],[21,5,10,0,34,6,2263],[25,5,9,1,34,6,2270]],"Jul":[[25,6,6,1,36,6,2277],[25,5,12,2,35,5,2277],[18,8,13,2,34,5,2278],[18,9,13,2,34,5,2278],[18,9,13,2,34,5,2278],[26,3,9,1,34,4,2276],[30,3,10,1,33,4,2275],[27,2,7,2,35,4,2273],[35,2,5,2,35,4,2273],[31,4,7,1,35,4,2273],[28,5,5,2,35,4,2273],[28,5,5,2,35,4,2273],[28,3,6,2,39,3,2259],[32,3,6,2,44,3,2259],[30,6,11,2,44,3,2256],[22,5,8,1,42,3,2264],[23,2,6,2,41,3,2275],[24,2,4,1,40,3,2275],[24,2,4,1,40,3,2275],[27,6,9,1,40,4,2275],[30,4,12,1,39,5,2275],[25,3,16,1,39,5,2272],[17,5,11,1,39,7,2278],[22,6,4,1,39,9,2276],[21,3,5,0,39,9,2276],[21,3,5,0,39,9,2276],[22,7,7,1,37,11,2282],[24,8,9,1,38,11,2282],[20,5,6,1,39,13,2274],[18,7,8,0,39,13,2276],[15,5,8,0,40,11,2278]],"Ago":[[14,6,7,0,40,11,2278],[14,6,7,0,40,11,2278],[18,5,10,2,41,10,2280],[21,4,10,1,41,10,2278],[25,6,13,1,41,9,2279],[25,6,13,0,40,8,2277],[19,5,10,1,39,8,2266],[19,4,9,1,38,8,2266],[18,4,9,0,38,8,2266],[28,5,9,0,38,6,2252],[30,7,9,1,39,5,2256],[29,6,12,0,40,7,2252],[26,4,10,1,41,6,2240],[21,3,7,1,40,6,2240],[20,3,7,1,40,6,2240],[20,3,7,1,40,6,2240],[24,2,9,2,40,6,2256],[33,2,8,1,39,6,2257],[33,3,9,0,38,5,2261],[33,3,6,1,34,5,2267],[33,3,7,2,35,5,2261],[29,3,5,2,35,5,2261],[29,2,5,2,35,5,2261],[29,1,8,2,34,5,2258],[28,4,11,2,32,6,2258],[28,3,13,3,31,6,2261],[25,1,16,3,29,7,2262],[27,1,9,2,29,7,2261],[26,1,9,1,29,7,2261],[26,1,9,1,29,7,2261],[31,6,9,0,27,7,2280]],"Set":[[30,4,16,0,28,8,2279],[39,6,10,0,26,8,2277],[29,4,4,0,26,8,2270],[19,4,3,0,25,7,2267],[17,4,3,0,25,7,2267],[17,4,3,0,25,7,2267],[17,4,3,0,25,8,2267],[20,4,11,0,24,8,2274],[19,5,10,1,24,9,2273],[24,7,9,1,22,9,2272],[24,9,5,0,23,11,2271],[23,5,3,0,23,11,2271],[23,6,3,0,23,11,2261],[27,7,7,0,21,9,2273],[23,6,3,0,21,10,2267],[23,8,8,1,21,8,2275],[25,7,7,0,21,6,2257],[19,7,3,0,21,5,2260],[18,3,3,0,21,5,2260],[18,3,3,0,21,5,2260],[23,4,5,0,20,5,2253],[25,9,11,0,18,5,2253],[19,9,14,0,20,5,2242],[23,9,12,1,20,5,2242],[14,6,8,2,20,5,2243],[14,6,7,1,21,5,2243],[14,6,7,1,21,5,2243],[16,7,11,1,19,5,2237],[24,6,9,2,19,6,2237],[16,5,10,1,19,6,2242]],"Out":[[18,7,10,1,19,6,2245],[17,7,8,1,19,5,2246],[16,5,9,1,19,5,2246],[16,5,9,1,19,5,2246],[22,4,8,1,18,6,2258],[24,4,14,1,18,4,2250],[24,10,10,1,18,4,2245],[26,10,10,1,18,4,2245],[22,10,2,1,18,4,2227],[22,9,3,1,18,4,2227],[21,9,3,1,18,4,2227],[21,9,3,1,18,4,2227],[23,11,6,2,18,3,2216],[27,6,5,0,19,3,2202],[30,5,10,1,19,5,2202],[31,6,8,1,19,6,2202],[28,6,9,0,19,6,2202],[28,6,9,0,19,6,2202],[33,6,5,0,21,6,2202],[33,6,6,0,21,7,2195],[37,7,8,0,22,7,2195],[36,5,6,0,23,7,2201],[31,7,4,0,20,8,2199],[30,4,5,0,20,8,2199],[30,4,5,0,20,8,2199],[38,5,10,1,20,9,2206],[39,6,8,0,19,9,2206],[49,7,9,1,20,10,2206],[42,5,3,1,21,9,2215],[41,4,2,0,22,10,2217],[37,4,1,0,22,10,2217]],"Nov":[[37,4,1,0,22,10,2231],[36,4,1,0,22,10,2231],[46,7,6,1,22,7,2231],[47,6,8,1,22,8,2230],[46,5,7,1,24,7,2241],[42,8,7,0,24,6,2247],[40,8,6,0,24,6,2247],[40,8,6,0,24,6,2247],[42,11,12,0,25,6,2234],[45,9,11,0,25,6,2234],[43,7,11,0,26,5,2243],[40,7,12,0,27,5,2254],[38,5,10,0,28,5,2254],[38,5,7,0,28,5,2254],[38,5,7,0,28,5,2254],[37,6,10,1,28,7,2263],[38,6,16,1,28,7,2260],[37,8,15,1,27,6,2267],[39,7,13,0,28,7,2258],[38,7,13,0,28,7,2258],[37,7,11,0,28,7,2258],[37,7,11,0,28,7,2258],[39,8,10,0,28,8,2258],[50,10,17,0,28,10,2259],[42,8,21,1,27,9,2256],[43,4,20,1,27,9,2257],[45,6,18,1,27,7,2253],[45,6,18,1,27,7,2253],[45,6,18,1,27,7,2253],[55,11,21,2,27,8,2253]]};
+const META=97;
+const MESES=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"].filter(m=>DIAS[m]);
+const NOMES={Jan:"Janeiro",Fev:"Fevereiro",Mar:"Março",Abr:"Abril",Mai:"Maio",Jun:"Junho",Jul:"Julho",Ago:"Agosto",Set:"Setembro",Out:"Outubro",Nov:"Novembro",Dez:"Dezembro"};
+const IDX={Jan:0,Fev:1,Mar:2,Abr:3,Mai:4,Jun:5,Jul:6,Ago:7,Set:8,Out:9,Nov:10,Dez:11};
+const SEM=["dom","seg","ter","qua","qui","sex","sáb"];
+const CAT=[["Corretiva leves","--c1"],["Corretiva pesados","--c2"],["Preventiva leves","--c3"],["Preventiva pesados","--c4"],["Manutenção crítica","--c5"],["Sinistro","--c6"]];
+const r1=x=>Math.round(x*10+(x>=0?1e-9:-1e-9))/10;
+const f1=x=>r1(x).toFixed(1).replace('.',','), fi=x=>Math.round(x).toLocaleString('pt-BR');
+const pp=x=>{x=r1(x);return (x>0?'+':x<0?'−':'±')+f1(Math.abs(x))+' p.p.'};
+const dd=(m,d)=>String(d).padStart(2,'0')+'/'+String(IDX[m]+1).padStart(2,'0');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+function mesStats(m){
+  const dias=DIAS[m].map((r,i)=>{
+    const dt=new Date(2026,IDX[m],i+1), wd=dt.getDay();
+    if(!r) return {d:i+1,wd,nd:true};
+    const tot=r.slice(0,6).reduce((a,b)=>a+b,0);
+    return {d:i+1,wd,cat:r.slice(0,6),tot,fr:r[6],v:(1-tot/r[6])*100};
+  });
+  const ok=dias.filter(x=>!x.nd);
+  const avg=a=>a.reduce((s,b)=>s+b,0)/a.length;
+  return {dias,ok,v:avg(ok.map(x=>x.v)),pa:avg(ok.map(x=>x.tot)),fr:avg(ok.map(x=>x.fr)),
+    min:ok.reduce((a,b)=>b.v<a.v?b:a),max:ok.reduce((a,b)=>b.v>a.v?b:a),
+    naMeta:ok.filter(x=>r1(x.v)>=META).length,cats:CAT.map((_,k)=>avg(ok.map(x=>x.cat[k])))};
+}
+
+// Abas
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=MESES.map(m=>{const s=mesStats(m);return `<button class="tab" role="tab" data-m="${m}" title="${NOMES[m]}: ${f1(s.v)}%">${m}<span class="dot" style="background:var(${r1(s.v)>=META?'--green':'--red'})"></span></button>`}).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(b.dataset.m)});
+document.getElementById('prev').onclick=()=>{const i=MESES.indexOf(cur);if(i>0)go(MESES[i-1])};
+document.getElementById('next').onclick=()=>{const i=MESES.indexOf(cur);if(i<MESES.length-1)go(MESES[i+1])};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('prev').click();if(e.key==='ArrowRight')document.getElementById('next').click()});
+
+let cur;
+function go(m,push=true){
+  cur=m;
+  if(push) history.replaceState(null,'','?m='+m);
+  tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.m===m));
+  const i=MESES.indexOf(m);
+  document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===MESES.length-1;
+  render(m);
+}
+
+function render(m){
+  const S=mesStats(m), prev=MESES.indexOf(m)>0?mesStats(MESES[MESES.indexOf(m)-1]):null;
+  const nd=S.dias.filter(x=>x.nd);
+  document.getElementById('titulo').innerHTML=`${NOMES[m]} 2026<small>${S.ok.length} de ${S.dias.length} dias apurados</small>`;
+  document.title=`Disponibilidade · ${NOMES[m]} 2026`;
+  const topK=S.cats.map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0])[0];
+  document.getElementById('kpis').innerHTML=[
+    ['Disponibilidade do mês',f1(S.v)+'%',`<span class="${r1(S.v)>=META?'up':'dn'}">${pp(S.v-META)}</span> vs. meta`+(prev?` · <span class="${S.v>=prev.v?'up':'dn'}">${pp(S.v-prev.v)}</span> vs. ${MESES[MESES.indexOf(m)-1].toLowerCase()}`:'')],
+    ['Dias na meta',`${S.naMeta} de ${S.ok.length}`,`${Math.round(S.naMeta/S.ok.length*100)}% dos dias ≥ 97%`],
+    ['Pior dia',f1(S.min.v)+'%',`${dd(m,S.min.d)} (${SEM[S.min.wd]}) · ${S.min.tot} parados`],
+    ['Melhor dia',f1(S.max.v)+'%',`${dd(m,S.max.d)} (${SEM[S.max.wd]}) · ${S.max.tot} parados`],
+    ['Parados por dia',f1(S.pa),`maior motivo: ${CAT[topK[1]][0].toLowerCase()} (${f1(topK[0])}/dia)`],
+    ['Frota média',fi(S.fr),nd.length?`<span class="am">sem dado: ${nd.map(x=>dd(m,x.d)).join(', ')}</span>`:'todos os dias com dado']
+  ].map(([l,v,s])=>`<div class="bracket kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  chart1(m,S); chart2(m,S); table(m,S);
+}
+
+const W=1000,L=52,R=18;
+function xs(n){return i=>L+(W-L-R)*(i+.5)/n}
+function weekend(S,x,T,h){const bw=(W-L-R)/S.dias.length;return S.dias.map((d,i)=>(d.wd===0||d.wd===6)?`<rect class="we" x="${x(i)-bw/2}" y="${T}" width="${bw}" height="${h}"/>`:'').join('')}
+
+function chart1(m,S){
+  const H=340,T=28,B=40, n=S.dias.length, x=xs(n);
+  const lo=Math.min(...S.ok.map(d=>d.v)), hi=Math.max(...S.ok.map(d=>d.v));
+  const Y0=Math.floor((lo-.25)*2)/2, Y1=Math.max(97.5,Math.ceil((hi+.25)*2)/2);
+  const y=v=>T+(H-T-B)*(Y1-v)/(Y1-Y0);
+  let s=weekend(S,x,T,H-T-B);
+  for(let v=Y0;v<=Y1+1e-9;v+=.5) s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${f1(v)}%</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(META)}" y2="${y(META)}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="6 5"/><text class="ml" x="${L+6}" y="${y(META)-6}">Meta 97%</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(S.v)}" y2="${y(S.v)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 4"/><text x="${W-R-4}" y="${y(S.v)-6}" text-anchor="end">média ${f1(S.v)}%</text>`;
+  // linha, quebrada nos dias sem dado
+  let path='',pen=false;
+  S.dias.forEach((d,i)=>{if(d.nd){pen=false;return}path+=(pen?'L':'M')+x(i)+','+y(d.v)+' ';pen=true});
+  s+=`<path d="${path}" fill="none" stroke="var(--serie)" stroke-width="2" stroke-linejoin="round"/>`;
+  S.dias.forEach((d,i)=>{
+    if(d.nd){s+=`<text x="${x(i)}" y="${H-B-8}" text-anchor="middle" style="fill:var(--amber);font-size:10px">s/d</text>`}
+    else{const okk=r1(d.v)>=META, big=d===S.min||d===S.max;
+      s+=`<circle cx="${x(i)}" cy="${y(d.v)}" r="${big?6:4.5}" fill="var(${okk?'--green':'--red'})" stroke="var(--panel)" stroke-width="2"/>`;
+      if(big) s+=`<text class="vl" x="${x(i)}" y="${y(d.v)+(d===S.min?20:-12)}" text-anchor="middle">${f1(d.v)}%</text>`;}
+    const lbl=(n<=31)?d.d:'';
+    s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" style="${d.wd===0||d.wd===6?'fill:var(--text2)':''}">${lbl}</text>`;
+    s+=`<text x="${x(i)}" y="${H-B+29}" text-anchor="middle" style="font-size:9px">${SEM[d.wd]}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${x(i)-(W-L-R)/n/2}" y="${T}" width="${(W-L-R)/n}" height="${H-T-B}"/>`;
+  });
+  const svg=document.getElementById('ch1'); svg.innerHTML=s;
+  hover(svg,document.getElementById('tip1'),document.getElementById('cw1'),m,S,x,i=>S.dias[i].nd?H/2:y(S.dias[i].v));
+}
+
+function chart2(m,S){
+  const H=320,T=20,B=40, n=S.dias.length, x=xs(n);
+  const mx=Math.max(...S.ok.map(d=>d.tot)), Y1=Math.ceil(mx/20)*20||20;
+  const y=v=>T+(H-T-B)*(Y1-v)/Y1;
+  const bw=Math.min(22,(W-L-R)/n-6);
+  let s=weekend(S,x,T,H-T-B);
+  for(let v=0;v<=Y1;v+=20) s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v?'var(--grid)':'var(--line)'}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  S.dias.forEach((d,i)=>{
+    if(d.nd){s+=`<text x="${x(i)}" y="${y(0)-6}" text-anchor="middle" style="fill:var(--amber);font-size:10px">s/d</text>`}
+    else{let acc=0;
+      d.cat.forEach((v,k)=>{if(!v)return;const y0=y(acc),y1=y(acc+v);acc+=v;
+        s+=`<rect x="${x(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1-1.5)}" fill="var(${CAT[k][1]})" rx="${acc===d.tot?2:0}"/>`});
+      if(d===S.min) s+=`<text class="vl" x="${x(i)}" y="${y(d.tot)-6}" text-anchor="middle">${d.tot}</text>`;}
+    s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" style="${d.wd===0||d.wd===6?'fill:var(--text2)':''}">${d.d}</text>`;
+    s+=`<text x="${x(i)}" y="${H-B+29}" text-anchor="middle" style="font-size:9px">${SEM[d.wd]}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${x(i)-(W-L-R)/n/2}" y="${T}" width="${(W-L-R)/n}" height="${H-T-B}"/>`;
+  });
+  const svg=document.getElementById('ch2'); svg.innerHTML=s;
+  document.getElementById('leg2').innerHTML=CAT.map(([nm,c],k)=>`<span><i style="background:var(${c})"></i>${nm} <span style="color:var(--muted)">${f1(S.cats[k])}/dia</span></span>`).join('');
+  hover(svg,document.getElementById('tip2'),document.getElementById('cw2'),m,S,x,i=>S.dias[i].nd?H/2:y(S.dias[i].tot));
+}
+
+function tipHtml(m,d){
+  if(d.nd) return `<b>${dd(m,d.d)} · ${SEM[d.wd]}</b><br><span class="am">Sem dado na planilha</span>`;
+  return `<b>${dd(m,d.d)} · ${SEM[d.wd]}</b><br>Disponibilidade: ${f1(d.v)}% <span class="${r1(d.v)>=META?'up':'dn'}">(${pp(d.v-META)})</span><br>Frota: ${fi(d.fr)} · Parados: ${d.tot}<br>`+
+    CAT.map(([nm,c],k)=>`<div class="r"><span><i style="background:var(${c})"></i>${nm}</span><span>${d.cat[k]}</span></div>`).join('');
+}
+function hover(svg,tip,cw,m,S,x,yf){
+  const show=i=>{
+    tip.innerHTML=tipHtml(m,S.dias[i]); tip.hidden=false;
+    const r=cw.getBoundingClientRect(), sr=svg.getBoundingClientRect(), k=sr.width/W;
+    let left=sr.left-r.left+cw.scrollLeft+x(i)*k+14, top=sr.top-r.top+yf(i)*k-20;
+    if(left+tip.offsetWidth>cw.scrollLeft+r.width-4) left=sr.left-r.left+cw.scrollLeft+x(i)*k-tip.offsetWidth-14;
+    tip.style.left=left+'px'; tip.style.top=Math.max(0,Math.min(top,sr.height-tip.offsetHeight))+'px';
+    document.querySelectorAll('#tb tr').forEach(t=>t.classList.toggle('hl',t.dataset.i==i));
+  };
+  svg.querySelectorAll('.hit').forEach(h=>{
+    h.addEventListener('mouseenter',()=>show(+h.dataset.i));
+    h.addEventListener('click',()=>show(+h.dataset.i));
+    h.addEventListener('mouseleave',()=>{tip.hidden=true;document.querySelectorAll('#tb tr.hl').forEach(t=>t.classList.remove('hl'))});
+  });
+}
+
+function table(m,S){
+  const tot=CAT.map((_,k)=>S.ok.reduce((a,d)=>a+d.cat[k],0));
+  document.getElementById('tb').innerHTML=S.dias.map((d,i)=>{
+    const cls=[(d.wd===0||d.wd===6)?'we':'',d.nd?'nd':''].join(' ');
+    if(d.nd) return `<tr class="${cls}" data-i="${i}"><td>${dd(m,d.d)}</td><td>${SEM[d.wd]}</td><td colspan="10" style="text-align:center">sem dado na planilha (fora da média)</td></tr>`;
+    const dm=d.v-META;
+    return `<tr class="${cls}" data-i="${i}"><td>${dd(m,d.d)}</td><td>${SEM[d.wd]}</td>${d.cat.map(v=>`<td>${v}</td>`).join('')}<td class="vv">${d.tot}</td><td>${fi(d.fr)}</td><td class="vv">${f1(d.v)}%</td><td class="${r1(dm)>=0?'up':'dn'}">${pp(dm)}</td></tr>`;
+  }).join('')+
+  `<tr class="tot"><td colspan="2">Média/dia</td>${S.cats.map(v=>`<td>${f1(v)}</td>`).join('')}<td>${f1(S.pa)}</td><td>${fi(S.fr)}</td><td>${f1(S.v)}%</td><td class="${r1(S.v-META)>=0?'up':'dn'}">${pp(S.v-META)}</td></tr>`;
+}
+
+const q=new URLSearchParams(location.search).get('m');
+go(MESES.includes(q)?q:MESES[MESES.length-1],false);
+</script>
+</body>
+</html>
